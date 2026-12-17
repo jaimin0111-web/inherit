@@ -99,6 +99,28 @@ const G = {
   ]
 };
 
+const WORDS = [
+["コーヒー","koohii","커피"],["ジュース","juusu","주스"],["ミルク","miruku","우유"],["ビール","biiru","맥주"],["ワイン","wain","와인"],
+["パン","pan","빵"],["ケーキ","keeki","케이크"],["アイスクリーム","aisukuriimu","아이스크림"],["ハンバーガー","hanbaagaa","햄버거"],["ピザ","piza","피자"],
+["サラダ","sarada","샐러드"],["スープ","suupu","수프"],["カレー","karee","카레"],["トマト","tomato","토마토"],["バナナ","banana","바나나"],
+["レストラン","resutoran","식당"],["ホテル","hoteru","호텔"],["タクシー","takushii","택시"],["バス","basu","버스"],["テレビ","terebi","텔레비전"],
+["パソコン","pasokon","컴퓨터"],["スマホ","sumaho","스마트폰"],["カメラ","kamera","카메라"],["ラジオ","rajio","라디오"],["ドア","doa","문"],
+["テーブル","teeburu","탁자"],["ベッド","beddo","침대"],["トイレ","toire","화장실"],["シャワー","shawaa","샤워"],["タオル","taoru","수건"],
+["ペン","pen","펜"],["ノート","nooto","공책"],["バッグ","baggu","가방"],["シャツ","shatsu","셔츠"],["スカート","sukaato","치마"],
+["ズボン","zubon","바지"],["スーツ","suutsu","정장"],["ネクタイ","nekutai","넥타이"],["アパート","apaato","아파트(소형 임대)"],["マンション","manshon","고급 아파트"],
+["エレベーター","erebeetaa","엘리베이터"],["スーパー","suupaa","슈퍼마켓"],["コンビニ","konbini","편의점"],["デパート","depaato","백화점"],["ポスト","posuto","우체통"],
+["ポケット","poketto","주머니"],["ゲーム","geemu","게임"],["スポーツ","supootsu","스포츠"],["テニス","tenisu","테니스"],["サッカー","sakkaa","축구"],
+["ゴルフ","gorufu","골프"],["スキー","sukii","스키"],["プール","puuru","수영장"],["コンサート","konsaato","콘서트"],["パーティー","paatii","파티"],
+["プレゼント","purezento","선물"],["カード","kaado","카드"],["メール","meeru","이메일"],["ニュース","nyuusu","뉴스"],["アルバイト","arubaito","아르바이트"],
+["テスト","tesuto","시험"],["クラス","kurasu","반(학급)"],["レポート","repooto","보고서"],["ドラマ","dorama","드라마"],["アニメ","anime","애니메이션"],
+["マンガ","manga","만화"],["ギター","gitaa","기타"],["ピアノ","piano","피아노"],["ストーブ","sutoobu","난로"],["エアコン","eakon","에어컨"],
+["カーテン","kaaten","커튼"],["ナイフ","naifu","나이프"],["フォーク","fooku","포크"],["スプーン","supuun","숟가락"],["コップ","koppu","컵"],
+["ハンカチ","hankachi","손수건"],["ビル","biru","빌딩"],["アメリカ","amerika","미국"],["イギリス","igirisu","영국"],["フランス","furansu","프랑스"],
+["ドイツ","doitsu","독일"],["イタリア","itaria","이탈리아"],["ロシア","roshia","러시아"],["カナダ","kanada","캐나다"],["ブラジル","burajiru","브라질"],
+["インド","indo","인도"],["タイ","tai","태국"],["オーストラリア","oosutoraria","호주"],["ソウル","souru","서울"],["ロンドン","rondon","런던"],
+["パリ","pari","파리"],["ニューヨーク","nyuuyooku","뉴욕"]
+];
+
 // 헷갈리는 쌍 + 구분 팁
 const CONF = [
   ["シ","ツ","두 점이 '옆으로 나란히' 놓이고 긴 획이 아래에서 위로 올라가면 シ(시). 두 점이 '위에서 아래로 세워져' 있고 긴 획이 위에서 아래로 내려오면 ツ(츠). 점의 방향이 핵심!"],
@@ -124,6 +146,8 @@ S.miss = S.miss || {};   // {katakana: wrongCount}
 S.seen = S.seen || {};
 S.sel  = S.sel  || ["기본"];
 S.best = S.best || 0;
+S.wmiss = S.wmiss || {};
+S.wmode = S.wmode || "w2m";
 const save = () => store.set(S);
 
 const ALL = Object.values(G).flat().filter(Boolean);
@@ -141,13 +165,13 @@ function speak(t){
 }
 
 // ---------- 네비게이션 ----------
-const TABS = {chart:"문자표", card:"플래시카드", quiz:"퀴즈", conf:"헷갈리는 글자", me:"약점·기록"};
+const TABS = {chart:"문자표", card:"플래시카드", quiz:"퀴즈", word:"단어 퀴즈", conf:"헷갈리는 글자", me:"약점·기록"};
 let tab = "chart";
 function nav(){
   $("#nav").innerHTML = Object.entries(TABS).map(([k,v])=>`<button class="${k===tab?"on":""}" data-t="${k}">${v}</button>`).join("");
   $("#nav").onclick = e => { const t=e.target.dataset.t; if(t){tab=t;nav();render();} };
 }
-function render(){ ({chart,card,quiz,conf,me}[tab])(); }
+function render(){ ({chart,card,quiz,word,conf,me}[tab])(); }
 
 // ---------- 문자표 ----------
 function chart(){
@@ -274,6 +298,54 @@ function newQ(){
   Q.q={a,opts}; Q.done=false;
 }
 
+// ---------- 단어 퀴즈 ----------
+let W = {n:0, ok:0, streak:0, q:null, done:false};
+function newW(){
+  const w = WORDS.map(x=>1+3*(S.wmiss[x[0]]||0));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0;
+  for(;i<WORDS.length-1;i++){ r-=w[i]; if(r<=0)break; }
+  if(W.q && WORDS[i][0]===W.q.a[0]) i=(i+1)%WORDS.length;
+  const a=WORDS[i], dis=[];
+  while(dis.length<3){
+    const x=WORDS[Math.floor(Math.random()*WORDS.length)];
+    if(x[0]!==a[0] && x[2]!==a[2] && !dis.find(d=>d[0]===x[0])) dis.push(x);
+  }
+  W.q={a,opts:[a,...dis].sort(()=>Math.random()-.5)}; W.done=false;
+}
+function word(){
+  if(!W.q) newW();
+  const a=W.q.a, w2m=S.wmode==="w2m";
+  $("#main").innerHTML = `
+    <div class="chips">
+      <span class="chip ${w2m?"on":""}" data-wm="w2m">단어 → 뜻</span>
+      <span class="chip ${!w2m?"on":""}" data-wm="m2w">뜻 → 단어</span>
+    </div>
+    <div class="stat"><span>정답 ${W.ok}/${W.n}</span><span>연속 ${W.streak}</span><span>단어 ${WORDS.length}개</span></div>
+    <div class="card center">
+      ${w2m ? `<div class="jp" style="font-size:54px;margin:18px 0;word-break:keep-all">${a[0]}</div>`
+            : `<div style="font-size:40px;margin:22px 0">${a[2]}</div>`}
+      <div class="opts" id="wopts">${W.q.opts.map(o=>`<button class="${w2m?"":"jp"}" style="${w2m?"":"font-size:20px"}" data-v="${o[0]}">${w2m?o[2]:o[0]}</button>`).join("")}</div>
+      <div id="wfb" class="hint" style="margin-top:12px;min-height:22px"></div>
+      <button class="btn pri" id="wnext" style="margin-top:8px;visibility:hidden">다음 (Enter)</button>
+    </div>`;
+  document.querySelectorAll("[data-wm]").forEach(el=>el.onclick=()=>{S.wmode=el.dataset.wm;save();W.q=null;word();});
+  $("#wnext").onclick=()=>{newW();word();};
+  $("#wopts").onclick=e=>{
+    const b=e.target.closest("button"); if(!b||W.done)return;
+    W.done=true; W.n++;
+    const right=b.dataset.v===a[0];
+    if(right){W.ok++;W.streak++;if(S.wmiss[a[0]]>0)S.wmiss[a[0]]--;}
+    else{W.streak=0;S.wmiss[a[0]]=(S.wmiss[a[0]]||0)+1;}
+    save();
+    document.querySelectorAll("#wopts button").forEach(x=>{
+      if(x.dataset.v===a[0])x.classList.add("ok"); else if(x===b)x.classList.add("bad");
+    });
+    $("#wfb").innerHTML=`${right?"✅ 정답!":"❌ 오답."} <span class="jp">${a[0]}</span> (${a[1]}) = ${a[2]}`;
+    $("#wnext").style.visibility="visible";
+    speak(a[0]);
+  };
+}
+
 // ---------- 헷갈리는 글자 ----------
 function conf(){
   $("#main").innerHTML = `<p class="hint">가타카나 학습자가 가장 많이 헷갈리는 쌍입니다. 글자를 누르면 발음을 들을 수 있어요.</p>
@@ -295,14 +367,16 @@ function me(){
     <div class="card"><b>내 약점 글자</b> <span class="hint">(틀릴수록 더 자주 출제됩니다)</span><br>
     ${weak.length ? weak.map(([k,v])=>`<span class="weak jp" data-k="${k}"><span style="font-size:24px">${k}</span> ${byKana[k]?byKana[k][1]:""} <span style="color:var(--bad)">×${v}</span></span>`).join("") : '<span class="hint">아직 없어요. 퀴즈를 풀어 보세요!</span>'}
     </div>
+    <div class="card"><b>내 약점 단어</b><br>${Object.entries(S.wmiss).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="weak jp" data-k="${k}">${k} <span style="color:var(--bad)">×${v}</span></span>`).join("")||'<span class="hint">아직 없어요.</span>'}</div>
     <button class="btn" id="reset">기록 초기화</button>`;
   $("#main").onclick = e => { const k=e.target.closest("[data-k]"); if(k) speak(k.dataset.k); };
-  $("#reset").onclick = ()=>{ if(confirm("모든 기록을 지울까요?")){ S={miss:{},seen:{},sel:["기본"],best:0}; save(); me(); } };
+  $("#reset").onclick = ()=>{ if(confirm("모든 기록을 지울까요?")){ S={miss:{},seen:{},sel:["기본"],best:0,wmiss:{},wmode:"w2m"}; save(); me(); } };
 }
 
 // 키보드: 스페이스 = 카드 뒤집기
 document.addEventListener("keydown", e=>{
   if(tab==="card" && e.code==="Space"){ e.preventDefault(); $("#fc").click(); }
+  if(tab==="word" && e.key==="Enter"){ const n=$("#wnext"); if(n&&n.style.visibility==="visible") n.click(); }
 });
 
 nav(); render();
