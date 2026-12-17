@@ -149,17 +149,66 @@ async function importFromWebApp(d) {
     const a = new Alert(); a.title = '가져오지 못했어요'; a.message = '웹앱 설정 > 내보내기로 복사한 뒤 다시 시도해 주세요.'; a.addAction('확인'); await a.present();
   }
 }
+
+// ---------- Claude 로그인 연동 (비공식 · 실험적) ----------
+// claude.ai 안에서 로그인한 상태로 /api/organizations/{id}/usage 를 읽어요.
+// 공식 API가 아니라 예고 없이 바뀌거나 막힐 수 있고, 약관상 위험이 있을 수 있어요.
+async function claudeLogin() {
+  const wv = new WebView();
+  await wv.loadURL('https://claude.ai/login');
+  await wv.present(true); // 로그인 후 위쪽 닫기(완료)를 눌러 주세요
+}
+async function claudeSync(d, quiet) {
+  const wv = new WebView();
+  await wv.loadURL('https://claude.ai/settings/usage');
+  const js = `(async () => {
+    try {
+      const r1 = await fetch('/api/organizations', { credentials: 'include' });
+      const t1 = await r1.text();
+      if (!r1.ok) { completion({ error: '조직 조회 실패 HTTP ' + r1.status, raw: t1.slice(0, 160) }); return; }
+      const orgs = JSON.parse(t1);
+      if (!Array.isArray(orgs) || !orgs.length) { completion({ error: '조직 없음', raw: t1.slice(0, 160) }); return; }
+      const org = orgs.find(o => (o.capabilities || []).includes('chat')) || orgs[0];
+      const r2 = await fetch('/api/organizations/' + org.uuid + '/usage', { credentials: 'include' });
+      const t2 = await r2.text();
+      if (!r2.ok) { completion({ error: '사용량 조회 실패 HTTP ' + r2.status, raw: t2.slice(0, 160) }); return; }
+      completion({ data: JSON.parse(t2) });
+    } catch (e) { completion({ error: String(e) }); }
+  })();`;
+  let res;
+  try { res = await wv.evaluateJavaScript(js, true); } catch (e) { res = { error: String(e) }; }
+  const fail = async (msg, raw) => {
+    if (quiet) return false;
+    const a = new Alert(); a.title = '클로드 연동 실패'; a.message = msg + (raw ? '\n\n응답: ' + raw : '') + '\n\n로그인이 안 되어 있으면 "Claude 로그인"을 먼저 해 주세요.'; a.addAction('확인'); await a.present(); return false;
+  };
+  if (!res || res.error) return fail(res ? res.error : '응답 없음', res && res.raw);
+  const u = res.data || {};
+  const win = (w) => (w && typeof w.utilization === 'number') ? { p: Math.round(w.utilization <= 1 && w.utilization > 0 && !Number.isInteger(w.utilization) ? w.utilization * 100 : w.utilization), r: w.resets_at ? Date.parse(w.resets_at) : null } : null;
+  const wk = win(u.seven_day), sh = win(u.five_hour);
+  if (!wk && !sh) return fail('사용량 형식을 알 수 없어요', JSON.stringify(u).slice(0, 160));
+  const old = d.services.claude || {};
+  d.services.claude = {
+    weekly: wk ? wk.p : (old.weekly ?? 0), weeklyReset: wk ? wk.r : (old.weeklyReset || null),
+    short: sh ? sh.p : null, shortReset: sh ? sh.r : null, updatedAt: Date.now(), linked: true,
+  };
+  save(d);
+  if (!quiet) { const a = new Alert(); a.title = '클로드 값을 가져왔어요'; a.message = '주간 ' + d.services.claude.weekly + '%' + (sh ? ' · 5시간 ' + sh.p + '%' : ''); a.addAction('확인'); await a.present(); }
+  return true;
+}
 async function menu() {
+  { const d0 = load(); if (d0.services.claude && d0.services.claude.linked) await claudeSync(d0, true); }
   for (;;) {
     const d = load();
     const a = new Alert(); a.title = 'AI 사용량';
     KEYS.forEach((k) => a.addAction(SVC[k].name + (has(d.services[k]) ? ' · 주간 ' + d.services[k].weekly + '%' : ' · 입력 필요')));
-    a.addAction('웹앱 내보내기 가져오기'); a.addAction('위젯 미리보기'); a.addDestructiveAction('전부 삭제'); a.addCancelAction('닫기');
+    a.addAction('웹앱 내보내기 가져오기'); a.addAction('위젯 미리보기'); a.addAction('Claude 로그인'); a.addAction('Claude 값 가져오기'); a.addDestructiveAction('전부 삭제'); a.addCancelAction('닫기');
     const i = await a.present();
     if (i < 3) await editService(d, KEYS[i]);
     else if (i === 3) await importFromWebApp(d);
     else if (i === 4) await buildWidget(d).presentMedium();
-    else if (i === 5) { const c = new Alert(); c.title = '전부 삭제할까요?'; c.addDestructiveAction('삭제'); c.addCancelAction('취소'); if ((await c.present()) === 0) save(defaults()); }
+    else if (i === 5) await claudeLogin();
+    else if (i === 6) await claudeSync(d, false);
+    else if (i === 7) { const c = new Alert(); c.title = '전부 삭제할까요?'; c.addDestructiveAction('삭제'); c.addCancelAction('취소'); if ((await c.present()) === 0) save(defaults()); }
     else return;
   }
 }
