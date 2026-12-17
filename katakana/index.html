@@ -307,6 +307,14 @@ function quizView(st, cfg){
   const bindHead = ()=>{
     document.querySelectorAll("[data-rs]").forEach(el=>el.onclick=()=>{S.rsize=+el.dataset.rs;save();cfg.view();});
     cfg.bind();
+    // 지금 푼 것 초기화 (confirm 대신 두 번 누르기)
+    $("#main").insertAdjacentHTML("beforeend",`<div class="center" style="margin-top:6px"><button class="btn" id="qreset">🔄 지금 푼 것 초기화</button></div>`);
+    const rb=$("#qreset"), label=rb.textContent; let armed=false;
+    rb.onclick=()=>{
+      if(!armed){ armed=true; rb.textContent="정말 초기화? 한 번 더 누르세요"; setTimeout(()=>{armed=false; if(rb.isConnected) rb.textContent=label;},3000); return; }
+      if(S.run) delete S.run[st.key];
+      newRun(st, cfg.items(), cfg.miss()); persist(st); cfg.view();
+    };
   };
   // 라운드 종료 화면
   if(!st.q){
