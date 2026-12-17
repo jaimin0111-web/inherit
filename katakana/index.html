@@ -2,17 +2,24 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가타카나">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#d6336c">
 <title>가타카나 마스터</title>
 <style>
 :root{--bg:#f7f5ef;--card:#fff;--ink:#222;--mute:#777;--acc:#d6336c;--ok:#2f9e44;--bad:#e03131;--line:#e5e1d6}
 @media(prefers-color-scheme:dark){:root{--bg:#17171a;--card:#222227;--ink:#eee;--mute:#9a9aa3;--line:#33333a;--acc:#f06595}}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Noto Sans KR","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+button,.chip,.cell,.flip{touch-action:manipulation;-webkit-user-select:none;user-select:none;font-family:inherit}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:system-ui,-apple-system,"Noto Sans KR","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:14px 16px 0;max-width:860px;margin:0 auto}
 h1{font-size:20px;margin:0 0 10px}
-nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-nav button{border:0;background:none;padding:10px 14px;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
+nav{display:flex;gap:2px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:1px solid var(--line)}
+nav button{flex:none;border:0;background:none;padding:12px 12px;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
 nav button.on{color:var(--acc);border-color:var(--acc);font-weight:700}
 main{max-width:860px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -45,6 +52,22 @@ h2{font-size:15px;margin:18px 0 8px;color:var(--mute)}
 .hint{color:var(--mute);font-size:13px}
 .flip{cursor:pointer;min-height:240px;display:flex;flex-direction:column;justify-content:center}
 .weak{display:inline-block;margin:3px;padding:4px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.chip{padding:9px 14px}
+.btn{min-height:44px}
+@media(max-width:520px){
+  main{padding:12px}
+  .grid{gap:5px}
+  .cell{padding:6px 0;border-radius:8px}
+  .cell .k{font-size:24px}
+  .cell .r{font-size:10px}
+  .yoon .cell .k{font-size:26px}
+  .big{font-size:84px}
+  .opts button{font-size:18px;padding:16px 6px}
+  .pair{flex-direction:column;align-items:flex-start;gap:6px}
+  .pair .ch{text-align:left;min-width:0}
+  .flip{min-height:200px}
+  .center .btn{margin:3px 0}
+}
 </style>
 </head>
 <body>
@@ -138,8 +161,8 @@ const CONF = [
 
 // ---------- 저장소 ----------
 const store = {
-  get(){ try{return JSON.parse(localStorage.getItem("kata")||"{}")}catch(e){return {}} },
-  set(o){ localStorage.setItem("kata", JSON.stringify(o)) }
+  get(){ try{return JSON.parse(localStorage.getItem("kata")||"{}")||{}}catch(e){return {}} },
+  set(o){ try{ localStorage.setItem("kata", JSON.stringify(o)) }catch(e){} }
 };
 let S = store.get();
 S.miss = S.miss || {};   // {katakana: wrongCount}
@@ -159,6 +182,8 @@ function speak(t){
   try{
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t);
+    const v = speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang));
+    if(v) u.voice = v;
     u.lang = "ja-JP"; u.rate = .8;
     speechSynthesis.speak(u);
   }catch(e){}
@@ -230,7 +255,7 @@ function card(){
       ${flipped ? `<div class="big jp" style="font-size:70px">${cur[0]}</div>
         <div style="font-size:32px">${cur[1]} · ${cur[2]}</div>
         ${conf.length?`<div class="hint" style="margin-top:10px">⚠ 헷갈림 주의: ${conf.map(c=>c[0]+" ↔ "+c[1]).join(", ")}</div>`:""}`
-      : `<div class="big jp">${cur[0]}</div><div class="hint">눌러서 정답 보기 · 스페이스키</div>`}
+      : `<div class="big jp">${cur[0]}</div><div class="hint">탭해서 정답 보기</div>`}
     </div>
     <div class="center">
       <button class="btn" id="speak">🔊 듣기</button>
@@ -262,7 +287,9 @@ function quiz(){
       ${k2r ? `<div class="big jp">${a[0]}</div>` : `<div class="big" style="font-size:64px">${a[1]}<div style="font-size:24px;color:var(--mute)">${a[2]}</div></div>`}
       <div class="opts" id="opts">${Q.q.opts.map(o=>`<button class="${k2r?"":"jp"}" data-v="${o[0]}">${k2r?o[1]+" · "+o[2]:o[0]}</button>`).join("")}</div>
       <div id="fb" class="hint" style="margin-top:12px;min-height:22px"></div>
+      <button class="btn pri" id="qnext" style="margin-top:8px;visibility:${Q.done?"visible":"hidden"}">다음 문제</button>
     </div>`;
+  $("#qnext").onclick = ()=>{ newQ(); quiz(); };
   bindPicker(()=>{Q.q=null;quiz();});
   document.querySelectorAll("[data-m]").forEach(el=>el.onclick=()=>{Q.mode=el.dataset.m;Q.q=null;quiz();});
   $("#opts").onclick = e => {
@@ -278,10 +305,9 @@ function quiz(){
       else if(x===b) x.classList.add("bad");
     });
     speak(a[0]);
-    $("#fb").innerHTML = (right?"✅ 정답! ":"❌ 오답. ") + `${a[0]} = ${a[1]} (${a[2]}) — 아무 곳이나 눌러 다음 문제`;
-    setTimeout(()=>{ document.addEventListener("click",nextOnce,{once:true}); },50);
+    $("#fb").innerHTML = (right?"✅ 정답! ":"❌ 오답. ") + `${a[0]} = ${a[1]} (${a[2]})`;
+    $("#qnext").style.visibility = "visible";
   };
-  function nextOnce(e){ if(e.target.closest("#nav,.chips"))return; newQ(); quiz(); }
 }
 function newQ(){
   const p = pool(), a = pick(p, Q.q&&Q.q.a[0]);
@@ -376,6 +402,7 @@ function me(){
 // 키보드: 스페이스 = 카드 뒤집기
 document.addEventListener("keydown", e=>{
   if(tab==="card" && e.code==="Space"){ e.preventDefault(); $("#fc").click(); }
+  if(tab==="quiz" && e.key==="Enter"){ const n=$("#qnext"); if(n&&n.style.visibility==="visible") n.click(); }
   if(tab==="word" && e.key==="Enter"){ const n=$("#wnext"); if(n&&n.style.visibility==="visible") n.click(); }
 });
 
