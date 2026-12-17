@@ -281,10 +281,27 @@ function newRun(st, items, miss){
   st.queue = shuffle(arr.slice(0, S.rsize||arr.length));
   Object.assign(st,{total:st.queue.length,wrong:[],round:1,ok:0,n:0,streak:0,q:null,done:false,picked:null});
 }
+function persist(st){
+  S.run = S.run || {};
+  S.run[st.key] = {sig:st.sig, queue:st.queue.map(x=>x[0]), wrong:st.wrong.map(x=>x[0]),
+    total:st.total, round:st.round, ok:st.ok, n:st.n, streak:st.streak};
+  save();
+}
 function quizView(st, cfg){
+  st.key = cfg.key;
   const items = cfg.items();
   const sig = cfg.sig()+"|"+S.rsize;
-  if(!st.queue || st.sig!==sig){ st.sig=sig; newRun(st, items, cfg.miss()); }
+  let resumed = false;
+  if(!st.queue){                       // 저장된 진행 상황이 있으면 이어서
+    const r = S.run && S.run[cfg.key];
+    if(r && r.sig===sig){
+      const get = k=>cfg.lookup(k);
+      Object.assign(st,{sig, queue:r.queue.map(get).filter(Boolean), wrong:r.wrong.map(get).filter(Boolean),
+        total:r.total, round:r.round, ok:r.ok, n:r.n, streak:r.streak, q:null, done:false, picked:null});
+      resumed = st.n>0 || st.round>1 || !st.queue.length;
+    }
+  }
+  if(!st.queue || st.sig!==sig){ st.sig=sig; newRun(st, items, cfg.miss()); persist(st); }
   if(!st.q && st.queue.length){ st.q = {a:st.queue[0], opts:cfg.opts(st.queue[0], items)}; st.done=false; st.picked=null; }
   const head = cfg.head() + `<div class="chips">${RS.map(([n,l])=>`<span class="chip ${(S.rsize||0)===n?"on":""}" data-rs="${n}">${l}</span>`).join("")}</div>`;
   const bindHead = ()=>{
@@ -294,7 +311,7 @@ function quizView(st, cfg){
   // 라운드 종료 화면
   if(!st.q){
     const w = st.wrong;
-    $("#main").innerHTML = head + `
+    $("#main").innerHTML = head + (resumed?`<div class="hint center" style="margin-bottom:6px">💾 이전 결과를 불러왔어요</div>`:"") + `
       <div class="card center">
         <div style="font-size:44px">${w.length?"📝":"🎉"}</div>
         <h2 style="color:var(--ink);font-size:20px;margin:6px 0">라운드 ${st.round} 끝!</h2>
@@ -305,16 +322,16 @@ function quizView(st, cfg){
         <button class="btn" id="fresh" style="width:100%;margin-top:8px">${w.length?"처음부터 새로 풀기":"새 라운드 시작"}</button>
       </div>`;
     bindHead();
-    $("#fresh").onclick = ()=>{ newRun(st, cfg.items(), cfg.miss()); cfg.view(); };
+    $("#fresh").onclick = ()=>{ newRun(st, cfg.items(), cfg.miss()); persist(st); cfg.view(); };
     if(w.length) $("#retry").onclick = ()=>{
       st.queue = shuffle(w); Object.assign(st,{total:w.length,wrong:[],round:st.round+1,ok:0,n:0,streak:0,q:null,done:false,picked:null});
-      cfg.view();
+      persist(st); cfg.view();
     };
     $("#main").onclick = e=>{ const k=e.target.closest("[data-k]"); if(k) speak(k.dataset.k); };
     return;
   }
   const a = st.q.a, right = st.done && st.picked===a[0];
-  $("#main").innerHTML = head + `
+  $("#main").innerHTML = head + (resumed?`<div class="hint center" style="margin-bottom:6px">💾 이전에 풀던 곳에서 이어서 풀고 있어요</div>`:"") + `
     <div class="stat"><span>${st.round>1?"🔁 틀린 것 다시 · ":""}라운드 ${st.round}</span><span>남은 문제 ${st.queue.length}</span><span>정답 ${st.ok}/${st.n}</span></div>
     <div class="card center">
       ${cfg.q(a)}
@@ -334,7 +351,7 @@ function quizView(st, cfg){
     st.queue.shift();                       // 이 문제는 이번 라운드에서 더 이상 나오지 않음
     if(ok){ st.ok++; st.streak++; } else { st.streak=0; st.wrong.push(a); }
     cfg.result(a, ok, st);
-    save();
+    persist(st);
     speak(a[0]);
     cfg.view();
   };
@@ -356,7 +373,7 @@ function charOpts(a, p){
 function quiz(){
   const k2r = QS.mode==="k2r";
   quizView(QS_state, {
-    view: quiz,
+    view: quiz, key:"k", lookup:k=>byKana[k],
     items: pool, miss: ()=>S.miss, sig: ()=>S.sel.join(",")+"|"+QS.mode,
     opts: charOpts,
     head: ()=>picker(`<div class="chips">
@@ -393,7 +410,7 @@ function wordOpts(a){
 function word(){
   const w2m = S.wmode==="w2m";
   quizView(WS_state, {
-    view: word,
+    view: word, key:"w", lookup:k=>WORDS.find(x=>x[0]===k),
     items: ()=>WORDS, miss: ()=>S.wmiss, sig: ()=>S.wmode,
     opts: wordOpts,
     head: ()=>`<div class="chips">
@@ -437,7 +454,7 @@ function me(){
     <div class="card"><b>내 약점 단어</b><br>${Object.entries(S.wmiss).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="weak jp" data-k="${k}">${k} <span style="color:var(--bad)">×${v}</span></span>`).join("")||'<span class="hint">아직 없어요.</span>'}</div>
     <button class="btn" id="reset">기록 초기화</button>`;
   $("#main").onclick = e => { const k=e.target.closest("[data-k]"); if(k) speak(k.dataset.k); };
-  $("#reset").onclick = ()=>{ if(confirm("모든 기록을 지울까요?")){ S={miss:{},seen:{},sel:["기본"],best:0,wmiss:{},wmode:"w2m",rsize:20}; QS_state.queue=null; WS_state.queue=null; save(); me(); } };
+  $("#reset").onclick = ()=>{ if(confirm("모든 기록을 지울까요?")){ S={miss:{},seen:{},sel:["기본"],best:0,wmiss:{},wmode:"w2m",rsize:20,run:{}}; QS_state.queue=null; WS_state.queue=null; save(); me(); } };
 }
 
 // 키보드: 스페이스 = 카드 뒤집기
