@@ -48,18 +48,33 @@ for x in (485,1632): cyl('signal_lamp',50,190,x,-92+50,1703,[60,60,60,255]);
 for i in range(3): cyl('fan',60,30,EX+260+i*430,D+10,1730,DARK,'y')
 for z in (1700,1100): cyl('fan',60,30,EX/2,D+10,z,DARK,'y')
 cyl('fan',60,30,W+10,D/2,1730,DARK,'x')
-# --- interior (behind doors): cook module + oil tray (OVC100 / OVR000), sizes from part drawings
-cx,cy=EX+300,D/2-170
-box('cook_base',250,340,T,cx,cy,760,SUS)
-for i in range(6): cyl('air_duct',18,260,cx+30+i*38,cy+60,900,SUS)
-box('bell_mouth',250,340,40,cx,cy,1250,SUS); box('rear_reflector',250,T,400,cx,cy+340,760,SUS)
-box('guide_rail',20,340,20,cx-30,cy,1000,SUS)
-box('oil_tray',300,420,60,cx-25,D/2-210,Z0+200,SUS)
+# --- interior from OVC001-01 / OVC100-00 / OVR000-00: two cook chambers behind the upper doors
+# shortcut: chamber size ~560x664x850 scaled from drawing proportions (no overall dim printed); verify vs CAD
+INS=[150,155,160,255]
+for k,(x0,x1) in enumerate([(460,1040),(1090,1683)]):
+    cw=x1-x0; z0,z1=725,1575; y0,y1=24,690
+    box('ch_bottom',cw,y1-y0,T,x0,y0,z0,INS); box('ch_top',cw,y1-y0,T,x0,y0,z1-T,INS)
+    box('ch_back',cw,T,z1-z0,x0,y1,z0,INS); box('ch_side_l',T,y1-y0,z1-z0,x0,y0,z0,INS); box('ch_side_r',T,y1-y0,z1-z0,x1-T,y0,z0,INS)
+    box('ch_vent_rear',cw-80,6,40,x0+40,y1+T,z1-120,DARK)           # slotted vent strip on rear
+    cyl('ch_duct_collar',85,60,(x0+x1)/2,(y0+y1)/2,z1+30,DARK)       # round duct on top plate
+    # cook module 400x384x625 (OVC100-00): base 49 high, 3x2 tapered air ducts, side frame uprights
+    mx=(x0+x1)/2-200; my=y0+130; mz=z0+T
+    box('cm_base',400,384,49,mx,my,mz,SUS)
+    for u in (0,396):
+        for v in (0,380): box('cm_post',4,4,576,mx+u,my+v,mz+49,SUS)
+    box('cm_top_plate',400,384,3,mx,my,mz+622,SUS)
+    for i in range(3):
+        for j in range(2): box('cm_air_duct',70,120,520,mx+40+i*120,my+50+j*170,mz+60,SUS)
+    box('cm_reflector',400,3,560,mx,my+384,mz+49,SUS)
+    # oil tray (OVR000-00): 413x258x194 with 2 slide rails, in lower cabinet under each chamber
+    lx0,lx1=[(447,928),(1195,1690)][k]; tx=(lx0+lx1)/2-206
+    box('oil_tray',340,258,194,tx+36,150,Z0+T+20,SUS)
+    box('tray_rail_L',20,420,12,tx,100,Z0+T+20,DARK); box('tray_rail_R',20,420,12,tx+393,100,Z0+T+20,DARK)
 # --- casters (4) + level feet (2, center line of door-lock column)
 for x in (60,W-60):
     for y in (60,D-60): cyl('caster',45,Z0,x,y,Z0/2,[30,30,30,255])
 for y in (80,D-80): cyl('level_foot',27,Z0,1060,y,Z0/2,SUS)
-sc=tm.Scene([m for _,m in S]); out='/home/user/inherit/oven3d/'
+sc=tm.Scene({f'{n}__{i}':m for i,(n,m) in enumerate(S)}); out='/home/user/inherit/oven3d/'
 sc.export(out+'samgyeopsal_oven.glb')
 tm.util.concatenate([m for _,m in S]).export(out+'samgyeopsal_oven.stl')
 print(len(S),'parts',sc.bounds.round())
