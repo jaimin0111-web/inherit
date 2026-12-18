@@ -27,12 +27,12 @@ box('slot_plate',W-EX-2*T,D-2*T,T,EX+T,T,UZ+80,SUS)
 for r in range(3):
     for i in range(18): box('slot',22,6,2,EX+120+i*65,150+r*230,UZ+83,DARK)
 # --- frame weldment OVF100-01: x 403..1709, centre post 637 from left edge, mid rail 620 above base, 40mm tube
-FT=40; fx0,fx1,fy0,fy1=EX,W,10,744; fz0,fz1,fzm=Z0,1578,Z0+620; fxm=fx0+637
+FT=30; fx0,fx1,fy0,fy1=EX,W,17,767; fz0,fz1,fzm=Z0,1578,Z0+620; fxm=1047
 for x in (fx0,fxm-FT/2,fx1-FT):
-    for y in (fy0,fy1-FT): box('frame_post',FT,FT,fz1-fz0,x,y,fz0,[150,160,170,255])
+    for y in (fy0,fy1-50): box('frame_post',FT,50,fz1-fz0,x,y,fz0,[150,160,170,255])
 for z in (fz0,fzm,fz1-FT):
-    box('frame_rail_x_front',fx1-fx0,FT,FT,fx0,fy0,z,[150,160,170,255]); box('frame_rail_x_rear',fx1-fx0,FT,FT,fx0,fy1-FT,z,[150,160,170,255])
-    for x in (fx0,fxm-FT/2,fx1-FT): box('frame_rail_y',FT,fy1-fy0-2*FT,FT,x,fy0+FT,z,[150,160,170,255])
+    box('frame_rail_x_front',fx1-fx0,50,FT,fx0,fy0,z,[150,160,170,255]); box('frame_rail_x_rear',fx1-fx0,50,FT,fx0,fy1-50,z,[150,160,170,255])
+    for x in (fx0,fxm-FT/2,fx1-FT): box('frame_rail_y',FT,fy1-fy0-100,FT,x,fy0+50,z,[150,160,170,255])
 # --- doors (front y<0 = outside)
 def door(n,x0,x1,z0,z1,c=SUS): box(n,x1-x0,10,z1-z0,x0,-10,z0,c)
 door('door_up_R',1083,1680,713,1581)
@@ -51,6 +51,7 @@ box('touch_pc',308,30,220,47,-30,1158,DARK)
 for r in range(2):
     for i in range(3): box('temp_ctrl',55,10,45,108+i*62,-20,1550-r*60,[25,25,25,255])
 for x in (142,267): cyl('btn',20,20,x,-20,1063,[30,30,30,255],'y')
+box('elec_inner_panel_upper',3,640,760,EX-8,60,1030,[170,175,180,255]); box('elec_inner_panel_lower',3,640,760,EX-8,60,150,[170,175,180,255])
 box('elec_door_handle',14,18,90,25,-18,930,DARK)
 # --- signal lamps on upper box front (protrude to y~-92)
 for x in (485,1632): cyl('signal_lamp',50,190,x,-92+50,1703,[60,60,60,255]); 
@@ -66,7 +67,7 @@ for k,(x0,x1) in enumerate([(453,1039),(1090,1676)]):   # chamber width 586 (OVF
     box('ch_bottom',cw,y1-y0,T,x0,y0,z0,INS); box('ch_top',cw,y1-y0,T,x0,y0,z1-T,INS)
     box('ch_back',cw,T,z1-z0,x0,y1,z0,INS); box('ch_side_l',T,y1-y0,z1-z0,x0,y0,z0,INS); box('ch_side_r',T,y1-y0,z1-z0,x1-T,y0,z0,INS)
     box('ch_vent_rear',cw-80,6,40,x0+40,y1+T,z1-120,DARK)           # slotted vent strip on rear
-    cyl('ch_duct_collar',85,60,(x0+x1)/2,(y0+y1)/2,z1+30,DARK)       # round duct on top plate
+    cyl('ch_duct_collar',80,60,(x0+x1)/2,(y0+y1)/2,z1+30,DARK)       # round duct on top plate
     for hx in (x0+60,x0+cw/2+20):
         for r in range(3): box('heater_tube',8,545,8,hx+r*65,y0+60,z1-70,[200,90,40,255])
         box('heater_plate',162,10,30,hx,y0+60+545,z1-85,SUS)
@@ -77,7 +78,9 @@ for k,(x0,x1) in enumerate([(453,1039),(1090,1676)]):   # chamber width 586 (OVF
         for v in (0,380): box('cm_post',4,4,576,mx+u,my+v,mz+49,SUS)
     box('cm_top_plate',400,384,3,mx,my,mz+622,SUS)
     for i in range(3):
-        for j in range(2): box('cm_air_duct',70,120,520,mx+40+i*120,my+50+j*170,mz+60,SUS)
+        for j in range(2): box('cm_air_duct',73,70,485,mx+40+i*120,my+50+j*170,mz+60,SUS)
+    for u in (6,391): box('cm_nozzle_plate',3,372,481,mx+u,my+6,mz+60,[120,125,130,255])
+    box('cm_guide_rail',50,380,40,mx+175,my+2,mz+49,DARK)
     box('cm_reflector',400,3,560,mx,my+384,mz+49,SUS)
     # oil tray (OVR000-00): 413x258x194 with 2 slide rails, in lower cabinet under each chamber
     lx0,lx1=[(447,928),(1195,1690)][k]; tx=(lx0+lx1)/2-206
