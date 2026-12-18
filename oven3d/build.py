@@ -1,55 +1,64 @@
 # Samgyeopsal oven (T2605G-OVF000-00) simplified 3D model from drawing BOM + envelope 876x784x1709 mm.
 # shortcut: envelope axes (W876/D784/H1709) read from loose PDF text; part positions are estimates. Verify vs 3D CAD.
 import trimesh as tm, numpy as np
-W,D,H=876,784,1589  # frame; fans/lamps bring overall to ~1709
 S=[]
+W,D,H=1709,784,1842   # front view of OVF000-00 sheet 1: 1709 wide x 1842 high, body depth 784 (876 incl. upper-box overhang + lamps)
+Z0=90                 # underside of body above floor (casters)
 def box(n,sx,sy,sz,x,y,z,c):  # x,y,z = min corner
     m=tm.creation.box([sx,sy,sz]); m.apply_translation([x+sx/2,y+sy/2,z+sz/2])
     m.visual.face_colors=c; S.append((n,m))
 def cyl(n,r,h,x,y,z,c,ax='z'):
     m=tm.creation.cylinder(radius=r,height=h,sections=32)
     if ax=='y': m.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0]))
+    if ax=='x': m.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[0,1,0]))
     m.apply_translation([x,y,z]); m.visual.face_colors=c; S.append((n,m))
-SUS=[190,195,200,255]; DARK=[60,60,65,255]; GL=[120,170,200,120]
-CH=100  # caster height
-# frame: posts + rails (40mm SUS tube)
-t=40
-for x in (0,W-t):
-    for y in (0,D-t): box('post',t,t,H-CH,x,y,CH,SUS)
-for z in (CH,H-t,900):
-    box('rail_x_front',W,t,t,0,0,z,SUS); box('rail_x_rear',W,t,t,0,D-t,z,SUS)
-    box('rail_y_l',t,D,t,0,0,z,SUS); box('rail_y_r',t,D,t,W-t,0,z,SUS)
-# side + rear + top panels
-box('left_panel',2,D,H-CH-60,0,0,CH+20,SUS); box('right_panel',2,D,H-CH-60,W-2,0,CH+20,SUS)
-box('rear_panel',W,2,H-CH-60,0,D-2,CH+20,SUS); box('base',W,D,3,0,0,CH,SUS)
-# doors (front): lower cook-cabinet left/right doors with glass
-box('door_L',W/2-4,10,760,2,-10,150,SUS); box('door_R',W/2-4,10,760,W/2+2,-10,150,SUS)
-box('glass_L',W/2-120,2,520,60,-12,270,GL); box('glass_R',W/2-120,2,520,W/2+60,-12,270,GL)
-box('latch_L',20,12,60,W/2-30,-22,500,DARK); box('latch_R',20,12,60,W/2+10,-22,500,DARK)
-# lower covers, elec box, upper utility box, upper covers
-box('lower_cover',W-4,10,140,2,-10,CH,SUS)
-box('elec_box',W-4,10,420,2,-10,H-780,SUS)   # front elec cover above doors
-box('upper_utility_box',W-4,D-4,160,2,2,H-160,SUS)
-# cook module (inside cabinet): base 250x340, 6 air ducts, bell mouth, guide rail, rear reflector, lard line
-cx,cy=W/2-125,D/2-170
-box('cook_base',250,340,3,cx,cy,300,SUS)
-for i in range(6): cyl('air_duct',18,260,cx+30+i*38,cy+60,430,SUS)
-box('bell_mouth',250,340,40,cx,cy,720,SUS)
-box('guide_rail',20,340,20,cx-30,cy,500,SUS); box('rear_reflector',250,3,400,cx,cy+340,300,SUS)
-box('support_bar_L',10,340,10,cx,cy,300,SUS)
-# oil tray (lard storage, with 2 slides) under cook module
-box('oil_tray',300,420,60,W/2-150,D/2-210,160,SUS)
-# top: 6 axial fans dia120 + 2 signal lamps
-for i in range(6): cyl('fan',60,40,120+(i%3)*(W-240)/2,200+(i//3)*350,H+20,DARK)
-for i in range(2): cyl('signal_lamp',25,120,60+i*(W-120),60,H+60,[40,200,60,255])
-# control panel on utility box: 6 temp controllers, 2 EMG, 2 push buttons, touch PC
-for i in range(6): box('temp_ctrl',48,10,48,90+i*95,-10,H-120,[30,30,30,255])
-for i in range(2): cyl('emg',20,25,W-140+i*60,-22,H-80,[220,30,30,255],'y')
-cyl('btn_white',12,20,W-290,-20,H-80,[240,240,240,255],'y'); cyl('btn_green',12,20,W-260,-20,H-80,[40,200,60,255],'y')
-box('touch_pc',320,40,200,W/2-160,-45,H-450,DARK)
-# casters (4) + level feet
+SUS=[190,195,200,255]; DARK=[50,50,55,255]; GL=[130,180,210,110]; RED=[220,30,30,255]; GRN=[40,200,60,255]
+EX=403; UZ=1581; T=3  # elec column width, upper-box bottom z, sheet thickness
+# --- carcass (all dims from front/side view, 3.386 mm/px)
+box('base',W,D,T,0,0,Z0,SUS)
+box('rear_panel',W,T,H-Z0,0,D-T,Z0,SUS)
+box('left_panel',T,D,H-Z0,0,0,Z0,SUS)
+box('right_panel',T,D,H-Z0,W-T,0,Z0,SUS)
+box('elec_partition',T,D,H-Z0,EX,0,Z0,SUS)
+box('elec_top',EX,D,T,0,0,H-T,SUS); box('elec_front',EX-6,10,H-Z0-10,3,-10,Z0+5,SUS)
+# upper open-top box over chamber: walls 1581..1842, slotted floor plate inside
+box('upper_front',W-EX,T,H-UZ,EX,0,UZ,SUS)
+box('slot_plate',W-EX-2*T,D-2*T,T,EX+T,T,UZ+80,SUS)
+for r in range(3):
+    for i in range(18): box('slot',22,6,2,EX+120+i*65,150+r*230,UZ+83,DARK)
+# --- doors (front y<0 = outside)
+def door(n,x0,x1,z0,z1,c=SUS): box(n,x1-x0,10,z1-z0,x0,-10,z0,c)
+door('door_up_R',1083,1683,717,1581)
+door('door_up_L_frame',454,1040,717,1581,SUS)
+for i,(a,b,c_,d) in enumerate([(480,740,1210,1555),(750,1015,1210,1555),(480,740,745,1200),(750,1015,745,1200)]):
+    box('glass',b-a,2,d-c_,a,-12,c_,GL)
+door('door_low_L',447,928,Z0+10,705); door('door_low_R',1195,1690,Z0+10,705)
+box('center_post',267,10,620,928,-10,Z0+10,SUS)   # door-lock column between lower doors
+for z in (1480,1000): box('latch_up',22,18,60,1048,-28,z,DARK)
+for x in (868,1236): box('handle_low',14,22,110,x,-32,380,DARK)
+# --- elec column front: touch PC, 6 temp controllers (2x3), 2 round buttons
+box('touch_pc',308,30,220,47,-30,1158,DARK)
+for r in range(2):
+    for i in range(3): box('temp_ctrl',55,10,45,108+i*62,-20,1550-r*60,[25,25,25,255])
+for x in (142,267): cyl('btn',20,20,x,-20,1063,[30,30,30,255],'y')
+box('elec_door_handle',14,18,90,25,-18,930,DARK)
+# --- signal lamps on upper box front (protrude to y~-92)
+for x in (485,1632): cyl('signal_lamp',50,190,x,-92+50,1703,[60,60,60,255]); 
+# --- axial fans dia120: 3 on upper rear, 2 on elec column rear, 1 on right end
+for i in range(3): cyl('fan',60,30,EX+260+i*430,D+10,1730,DARK,'y')
+for z in (1700,1100): cyl('fan',60,30,EX/2,D+10,z,DARK,'y')
+cyl('fan',60,30,W+10,D/2,1730,DARK,'x')
+# --- interior (behind doors): cook module + oil tray (OVC100 / OVR000), sizes from part drawings
+cx,cy=EX+300,D/2-170
+box('cook_base',250,340,T,cx,cy,760,SUS)
+for i in range(6): cyl('air_duct',18,260,cx+30+i*38,cy+60,900,SUS)
+box('bell_mouth',250,340,40,cx,cy,1250,SUS); box('rear_reflector',250,T,400,cx,cy+340,760,SUS)
+box('guide_rail',20,340,20,cx-30,cy,1000,SUS)
+box('oil_tray',300,420,60,cx-25,D/2-210,Z0+200,SUS)
+# --- casters (4) + level feet (2, center line of door-lock column)
 for x in (60,W-60):
-    for y in (60,D-60): cyl('caster',45,CH,x,y,CH/2,[30,30,30,255])
+    for y in (60,D-60): cyl('caster',45,Z0,x,y,Z0/2,[30,30,30,255])
+for y in (80,D-80): cyl('level_foot',27,Z0,1060,y,Z0/2,SUS)
 sc=tm.Scene([m for _,m in S]); out='/home/user/inherit/oven3d/'
 sc.export(out+'samgyeopsal_oven.glb')
 tm.util.concatenate([m for _,m in S]).export(out+'samgyeopsal_oven.stl')
