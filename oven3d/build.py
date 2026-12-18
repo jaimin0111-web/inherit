@@ -35,14 +35,17 @@ for z in (fz0,fzm,fz1-FT):
     for x in (fx0,fxm-FT/2,fx1-FT): box('frame_rail_y',FT,fy1-fy0-2*FT,FT,x,fy0+FT,z,[150,160,170,255])
 # --- doors (front y<0 = outside)
 def door(n,x0,x1,z0,z1,c=SUS): box(n,x1-x0,10,z1-z0,x0,-10,z0,c)
-door('door_up_R',1083,1683,717,1581)
-door('door_up_L_frame',454,1040,717,1581,SUS)
+door('door_up_R',1083,1680,713,1581)
+door('door_up_L_frame',453,1050,713,1581,SUS)
+for z in (1480,820):
+    for x in (453,1680-14): box('hinge',14,20,60,x,-30,z,DARK)
 for i,(a,b,c_,d) in enumerate([(480,740,1210,1555),(750,1015,1210,1555),(480,740,745,1200),(750,1015,745,1200)]):
     box('glass',b-a,2,d-c_,a,-12,c_,GL)
-door('door_low_L',447,928,Z0+10,705); door('door_low_R',1195,1690,Z0+10,705)
-box('center_post',267,10,620,928,-10,Z0+10,SUS)   # door-lock column between lower doors
-for z in (1480,1000): box('latch_up',22,18,60,1048,-28,z,DARK)
-for x in (868,1236): box('handle_low',14,22,110,x,-32,380,DARK)
+door('door_low_L',447,934,Z0-5,715); door('door_low_R',1195,1682,Z0-5,715)
+box('center_post',261,10,625,934,-10,Z0-5,SUS)   # door-lock column between lower doors (OVF200 solenoid lock)
+for z in (1250,830):
+    for x in (1050-40,1083+20): box('pressure_handle',20,24,130,x,-34,z,DARK)
+for x in (900,1215): box('handle_low',14,22,110,x,-32,380,DARK)
 # --- elec column front: touch PC, 6 temp controllers (2x3), 2 round buttons
 box('touch_pc',308,30,220,47,-30,1158,DARK)
 for r in range(2):
@@ -51,14 +54,14 @@ for x in (142,267): cyl('btn',20,20,x,-20,1063,[30,30,30,255],'y')
 box('elec_door_handle',14,18,90,25,-18,930,DARK)
 # --- signal lamps on upper box front (protrude to y~-92)
 for x in (485,1632): cyl('signal_lamp',50,190,x,-92+50,1703,[60,60,60,255]); 
-# --- axial fans dia120: 3 on upper rear, 2 on elec column rear, 1 on right end
-for i in range(3): cyl('fan',60,30,EX+260+i*430,D+10,1730,DARK,'y')
+# --- axial fans dia120: 4 on upper rear (350 pitch, OVF100-06), 2 on elec column rear
+for i in range(4): cyl('fan',60,30,EX+128+i*350,D+10,1730,DARK,'y')
 for z in (1700,1100): cyl('fan',60,30,EX/2,D+10,z,DARK,'y')
-cyl('fan',60,30,W+10,D/2,1730,DARK,'x')
+
 # --- interior from OVC001-01 / OVC100-00 / OVR000-00: two cook chambers behind the upper doors
 # shortcut: chamber size ~560x664x850 scaled from drawing proportions (no overall dim printed); verify vs CAD
 INS=[150,155,160,255]
-for k,(x0,x1) in enumerate([(460,1040),(1090,1683)]):
+for k,(x0,x1) in enumerate([(453,1039),(1090,1676)]):   # chamber width 586 (OVF180-01 rear cover)
     cw=x1-x0; z0,z1=725,1575; y0,y1=24,745
     box('ch_bottom',cw,y1-y0,T,x0,y0,z0,INS); box('ch_top',cw,y1-y0,T,x0,y0,z1-T,INS)
     box('ch_back',cw,T,z1-z0,x0,y1,z0,INS); box('ch_side_l',T,y1-y0,z1-z0,x0,y0,z0,INS); box('ch_side_r',T,y1-y0,z1-z0,x1-T,y0,z0,INS)
