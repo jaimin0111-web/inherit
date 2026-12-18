@@ -26,6 +26,13 @@ box('upper_front',W-EX,T,H-UZ,EX,0,UZ,SUS)
 box('slot_plate',W-EX-2*T,D-2*T,T,EX+T,T,UZ+80,SUS)
 for r in range(3):
     for i in range(18): box('slot',22,6,2,EX+120+i*65,150+r*230,UZ+83,DARK)
+# --- frame weldment OVF100-01: x 403..1709, centre post 637 from left edge, mid rail 620 above base, 40mm tube
+FT=40; fx0,fx1,fy0,fy1=EX,W,10,744; fz0,fz1,fzm=Z0,1578,Z0+620; fxm=fx0+637
+for x in (fx0,fxm-FT/2,fx1-FT):
+    for y in (fy0,fy1-FT): box('frame_post',FT,FT,fz1-fz0,x,y,fz0,[150,160,170,255])
+for z in (fz0,fzm,fz1-FT):
+    box('frame_rail_x_front',fx1-fx0,FT,FT,fx0,fy0,z,[150,160,170,255]); box('frame_rail_x_rear',fx1-fx0,FT,FT,fx0,fy1-FT,z,[150,160,170,255])
+    for x in (fx0,fxm-FT/2,fx1-FT): box('frame_rail_y',FT,fy1-fy0-2*FT,FT,x,fy0+FT,z,[150,160,170,255])
 # --- doors (front y<0 = outside)
 def door(n,x0,x1,z0,z1,c=SUS): box(n,x1-x0,10,z1-z0,x0,-10,z0,c)
 door('door_up_R',1083,1683,717,1581)
@@ -52,11 +59,14 @@ cyl('fan',60,30,W+10,D/2,1730,DARK,'x')
 # shortcut: chamber size ~560x664x850 scaled from drawing proportions (no overall dim printed); verify vs CAD
 INS=[150,155,160,255]
 for k,(x0,x1) in enumerate([(460,1040),(1090,1683)]):
-    cw=x1-x0; z0,z1=725,1575; y0,y1=24,690
+    cw=x1-x0; z0,z1=725,1575; y0,y1=24,745
     box('ch_bottom',cw,y1-y0,T,x0,y0,z0,INS); box('ch_top',cw,y1-y0,T,x0,y0,z1-T,INS)
     box('ch_back',cw,T,z1-z0,x0,y1,z0,INS); box('ch_side_l',T,y1-y0,z1-z0,x0,y0,z0,INS); box('ch_side_r',T,y1-y0,z1-z0,x1-T,y0,z0,INS)
     box('ch_vent_rear',cw-80,6,40,x0+40,y1+T,z1-120,DARK)           # slotted vent strip on rear
     cyl('ch_duct_collar',85,60,(x0+x1)/2,(y0+y1)/2,z1+30,DARK)       # round duct on top plate
+    for hx in (x0+60,x0+cw/2+20):
+        for r in range(3): box('heater_tube',8,545,8,hx+r*65,y0+60,z1-70,[200,90,40,255])
+        box('heater_plate',162,10,30,hx,y0+60+545,z1-85,SUS)
     # cook module 400x384x625 (OVC100-00): base 49 high, 3x2 tapered air ducts, side frame uprights
     mx=(x0+x1)/2-200; my=y0+130; mz=z0+T
     box('cm_base',400,384,49,mx,my,mz,SUS)
