@@ -34,18 +34,18 @@ for z in (fz0,fzm,fz1-FT):
     box('frame_rail_x_front',fx1-fx0,50,FT,fx0,fy0,z,[150,160,170,255]); box('frame_rail_x_rear',fx1-fx0,50,FT,fx0,fy1-50,z,[150,160,170,255])
     for x in (fx0,fxm-FT/2,fx1-FT): box('frame_rail_y',FT,fy1-fy0-100,FT,x,fy0+50,z,[150,160,170,255])
 # --- doors (front y<0 = outside)
-def door(n,x0,x1,z0,z1,c=SUS): box(n,x1-x0,10,z1-z0,x0,-10,z0,c)
+def door(n,x0,x1,z0,z1,c=SUS,t=38): box(n,x1-x0,t,z1-z0,x0,-t,z0,c)   # upper doors 38.2 thick (OVF111-00), lower covers 20 (OVF131-01)
 door('door_up_R',1083,1680,713,1581)
 door('door_up_L_frame',453,1050,713,1581,SUS)
 for z in (1480,820):
-    for x in (453,1680-14): box('hinge',14,20,60,x,-30,z,DARK)
+    for x in (453,1680-14): box('hinge',14,20,60,x,-58,z,DARK)
 for i,(a,b,c_,d) in enumerate([(480,740,1210,1555),(750,1015,1210,1555),(480,740,745,1200),(750,1015,745,1200)]):
-    box('glass',b-a,2,d-c_,a,-12,c_,GL)
-door('door_low_L',447,934,Z0-5,715); door('door_low_R',1195,1682,Z0-5,715)
-box('center_post',261,10,625,934,-10,Z0-5,SUS)   # door-lock column between lower doors (OVF200 solenoid lock)
+    box('glass',b-a,2,d-c_,a,-40,c_,GL)
+door('door_low_L',447,934,Z0-5,715,SUS,20); door('door_low_R',1195,1682,Z0-5,715,SUS,20)
+box('center_post',261,20,625,934,-20,Z0-5,SUS)   # door-lock column between lower doors (OVF200 solenoid lock)
 for z in (1250,830):
-    for x in (1050-40,1083+20): box('pressure_handle',20,24,130,x,-34,z,DARK)
-for x in (900,1215): box('handle_low',14,22,110,x,-32,380,DARK)
+    for x in (1050-40,1083+20): box('pressure_handle',20,24,130,x,-62,z,DARK)
+for x in (900,1215): box('handle_low',14,22,110,x,-42,380,DARK)
 # --- elec column front: touch PC, 6 temp controllers (2x3), 2 round buttons
 box('touch_pc',308,30,220,47,-30,1158,DARK)
 for r in range(2):
@@ -81,7 +81,8 @@ for k,(x0,x1) in enumerate([(453,1039),(1090,1676)]):   # chamber width 586 (OVF
         for j in range(2): box('cm_air_duct',73,70,485,mx+40+i*120,my+50+j*170,mz+60,SUS)
     for u in (6,391): box('cm_nozzle_plate',3,372,481,mx+u,my+6,mz+60,[120,125,130,255])
     box('cm_guide_rail',50,380,40,mx+175,my+2,mz+49,DARK)
-    box('cm_reflector',400,3,560,mx,my+384,mz+49,SUS)
+    box('cm_reflector',240,3,510,mx+80,my+384,mz+49,SUS)
+    cyl('ch_impeller',71,3,(x0+x1)/2,(y0+y1)/2,z1-T-2,SUS); box('ch_motor_plate',102,116,5,(x0+x1)/2-51,(y0+y1)/2-58,z1+60,SUS); cyl('ch_motor',45,70,(x0+x1)/2,(y0+y1)/2,z1+100,DARK)
     # oil tray (OVR000-00): 413x258x194 with 2 slide rails, in lower cabinet under each chamber
     lx0,lx1=[(447,928),(1195,1690)][k]; tx=(lx0+lx1)/2-206
     box('oil_tray',340,258,194,tx+36,150,Z0+T+20,SUS)
