@@ -136,15 +136,21 @@ async function importFromWebApp(d) {
   try {
     const o = JSON.parse(Pasteboard.paste() || '');
     if (!o || !o.services) throw new Error('x');
-    let n = 0;
+    let n = 0, skipped = 0;
+    const ts = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
     KEYS.forEach((k) => {
       const s = o.services[k]; if (!s || !s.weekly || typeof s.weekly.percent !== 'number') return;
-      d.services[k] = { weekly: s.weekly.percent, weeklyReset: s.weekly.reset || null, short: s.short && typeof s.short.percent === 'number' ? s.short.percent : null, shortReset: (s.short && s.short.reset) || null, updatedAt: s.updatedAt || Date.now() };
+      if (s.sample) { skipped++; return; } // 웹앱의 예시 값은 실제 사용량이 아니라서 가져오지 않아요
+      const wp = num(s.weekly.percent); if (wp == null) return;
+      d.services[k] = { weekly: wp, weeklyReset: ts(s.weekly.reset), short: s.short && typeof s.short.percent === 'number' ? num(s.short.percent) : null, shortReset: ts(s.short && s.short.reset), updatedAt: ts(s.updatedAt) || Date.now() };
       n++;
     });
-    if (o.settings) { d.caution = o.settings.caution || d.caution; d.danger = o.settings.danger || d.danger; }
+    const th = (v) => (typeof v === 'number' && v >= 10 && v <= 100 ? v : null);
+    if (o.settings && th(o.settings.caution) && th(o.settings.danger) && o.settings.caution < o.settings.danger) { d.caution = o.settings.caution; d.danger = o.settings.danger; }
     save(d);
-    const a = new Alert(); a.title = n + '개 서비스를 가져왔어요'; a.addAction('확인'); await a.present();
+    const a = new Alert(); a.title = n + '개 서비스를 가져왔어요';
+    if (skipped) a.message = '예시 데이터 ' + skipped + '개는 건너뛰었어요. 웹앱 입력 탭에서 실제 값을 저장한 뒤 다시 내보내 주세요.';
+    a.addAction('확인'); await a.present();
   } catch (e) {
     const a = new Alert(); a.title = '가져오지 못했어요'; a.message = '웹앱 설정 > 내보내기로 복사한 뒤 다시 시도해 주세요.'; a.addAction('확인'); await a.present();
   }
