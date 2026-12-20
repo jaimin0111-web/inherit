@@ -40,6 +40,23 @@ function load() {
   } catch (e) { /* 손상된 데이터는 무시하고 새로 시작 */ }
   return sampleState();
 }
+/* 가져오기·저장된 값 검사: 화면에 그대로 들어가는 값이라 모양과 범위를 모두 확인해요 */
+function validState(o) {
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const pct = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 100;
+  const tsOk = (x) => x == null || (typeof x === 'number' && Number.isFinite(x));
+  const strOk = (x) => x == null || typeof x === 'string';
+  if (!isObj(o) || o.v !== 1 || !isObj(o.settings) || !isObj(o.services) || !Array.isArray(o.history)) return false;
+  const st = o.settings;
+  if (!pct(st.caution) || !pct(st.danger) || st.caution >= st.danger || typeof st.dark !== 'boolean') return false;
+  for (const [k, sv] of Object.entries(o.services)) {
+    if (!KEYS.includes(k) || !isObj(sv) || !isObj(sv.weekly) || !isObj(sv.short)) return false;
+    if (!pct(sv.weekly.percent) || !tsOk(sv.weekly.reset)) return false;
+    if (!(sv.short.percent == null || pct(sv.short.percent)) || !tsOk(sv.short.reset)) return false;
+    if (!strOk(sv.plan) || !strOk(sv.extraLeft) || !tsOk(sv.updatedAt) || !(sv.sample == null || typeof sv.sample === 'boolean')) return false;
+  }
+  return o.history.every((h) => isObj(h) && typeof h.d === 'string' && /^\d{4}-\d\d-\d\d$/.test(h.d) && KEYS.includes(h.k) && pct(h.main) && pct(h.second));
+}
 let S = load();
 let saveWarned = false;
 function save() {
@@ -328,7 +345,7 @@ document.addEventListener('click', (e) => {
     case 'doimport': {
       try {
         const o = JSON.parse($('#imt').value);
-        if (!o || o.v !== 1 || !o.services || !o.settings || !Array.isArray(o.history)) throw new Error();
+        if (!validState(o)) throw new Error();
         S = o; save(); go('settings'); toast('가져왔어요');
       } catch (err) { $('#imerr').textContent = '형식이 올바르지 않아요. 내보내기로 복사한 내용 전체를 붙여넣어 주세요.'; }
       break;
