@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>유튜브 썸네일 (1280×720)</title>
+<link rel="stylesheet" href="../docs/landing/fonts/fonts.css">
+<style>
+body { margin: 0; font-family: "IBM Plex Sans KR", sans-serif; color: #111827; word-break: keep-all; }
+.thumb { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #CFE3D8; }
+h1 { position: absolute; left: 56px; top: 50%; transform: translateY(-50%); margin: 0; font-weight: 700; line-height: 1.12; letter-spacing: -.04em; white-space: nowrap; z-index: 1; }
+#app h1 { font-size: 184px; }
+#app svg { position: absolute; left: 700px; top: -10px; width: 740px; }
+#app text { fill: #F4F4F5; font-weight: 700; font-size: 22px; letter-spacing: -.04em; text-anchor: middle; }
+circle { fill: none; stroke-width: 8; }
+#making h1 { font-size: 196px; }
+#making .page { position: absolute; left: 600px; top: 84px; width: 740px; border: 10px solid #111827; border-radius: 28px; }
+#making { background: #FB923C; }
+</style></head><body>
+<section class="thumb" id="app">
+  <h1>AI 한도<br>벌써</h1>
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="50" style="fill:#0B0B0F"/>
+    <circle cx="50" cy="50" r="40" stroke="#2A2A34"/>
+    <circle cx="50" cy="50" r="40" stroke="#FB923C" stroke-linecap="round" pathLength="100" stroke-dasharray="76 100" transform="rotate(-90 50 50)"/>
+    <text x="50" y="58">76%</text>
+  </svg>
+</section>
+<section class="thumb" id="making">
+  <h1>AI 티<br>뺐어요</h1>
+  <img class="page" src="landing.png" alt="">
+</section>
+</body></html>
