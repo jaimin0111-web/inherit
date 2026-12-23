@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 사용량: 남은 AI 한도, 한 화면에서</title>
+<meta name="description" content="Claude, Gemini, Muse의 사용량을 적어 두면 얼마나 썼고 언제 초기화되는지 한곳에서 볼 수 있어요.">
+<meta name="theme-color" content="#CFE3D8">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-head"><div class="wrap">
+  <strong>AI 사용량</strong>
+  <nav aria-label="페이지 안내">
+    <a href="#ring">링 읽는 법</a>
+    <a href="#install">설치 방법</a>
+  </nav>
+</div></header>
+
+<main id="main" tabindex="-1">
+  <section class="opening"><div class="wrap hero">
+    <div class="hero-text">
+      <h1>남은 AI 한도, <br>한 화면에서</h1>
+      <p>Claude, Gemini, Muse의 사용량을 적어 두면 얼마나 썼고 언제 초기화되는지 한곳에서 볼 수 있어요.</p>
+      <a class="button" href="../index.html">웹앱 열기</a>
+    </div>
+    <figure class="phone">
+      <div class="screen">
+        <img src="images/home.png" width="860" height="1720" alt="앱 홈 화면. 주간 사용량이 Muse 30%, Claude 20%, Gemini 32%이고, 5시간 한도를 76% 쓴 Gemini에 주의 표시가 있다.">
+        <!-- 캡처에서 비워 둔 링의 값. 좌표는 캡처 화면(430×860)과 같다 -->
+        <svg viewBox="0 0 430 860" aria-hidden="true">
+          <g class="muse" transform="translate(81.66 342.16) scale(.84) rotate(-90)"><circle class="arc" r="44" pathLength="100" stroke-dasharray="30 100"/><circle class="arc inner" r="32" pathLength="100" stroke-dasharray="0 100"/></g>
+          <g class="claude" transform="translate(215 342.16) scale(.84) rotate(-90)"><circle class="arc" r="44" pathLength="100" stroke-dasharray="20 100"/><circle class="arc inner" r="32" pathLength="100" stroke-dasharray="21 100"/></g>
+          <g class="gemini" transform="translate(348.33 342.16) scale(.84) rotate(-90)"><circle class="arc" r="44" pathLength="100" stroke-dasharray="32 100"/><circle class="arc inner" r="32" pathLength="100" stroke-dasharray="76 100"/></g>
+        </svg>
+      </div>
+      <figcaption>예시 데이터</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="wrap compare">
+    <h2>어디에 여유가 있는지 바로 비교해요</h2>
+    <p>주간 한도가 넉넉해도 5시간 한도는 거의 찼을 수 있어요. 두 숫자를 나란히 두면 지금 어떤 서비스를 쓸지 정하기 쉬워요.</p>
+    <table>
+      <caption>예시 데이터</caption>
+      <thead><tr><th scope="col">서비스</th><th scope="col">주간</th><th scope="col">5시간</th><th scope="col">상태</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><i class="mark muse"></i>Muse</th><td><b>30%</b><span>1일 10시간 남음</span></td><td class="none"><span>대신 추가 토큰을 적어요</span></td><td>여유</td></tr>
+        <tr><th scope="row"><i class="mark claude"></i>Claude</th><td><b>20%</b><span>4일 20시간 남음</span></td><td><b>21%</b><span>38분 남음</span></td><td>여유</td></tr>
+        <tr><th scope="row"><i class="mark gemini"></i>Gemini</th><td><b>32%</b><span>2일 12시간 남음</span></td><td><b>76%</b><span>41분 남음</span></td><td>주의</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="ring" id="ring">
+    <svg class="big-ring gemini" viewBox="0 0 100 100" role="img" aria-label="Gemini 예시 링. 바깥 링은 32%, 안쪽 링은 76% 채워져 있다.">
+      <circle class="track" cx="50" cy="50" r="44"/><circle class="track" cx="50" cy="50" r="32"/>
+      <g transform="translate(50 50) rotate(-90)"><circle class="arc" r="44" pathLength="100" stroke-dasharray="32 100"/><circle class="arc inner" r="32" pathLength="100" stroke-dasharray="76 100"/></g>
+    </svg>
+    <div class="ring-text">
+      <h2>바깥은 이번 주, <br>안쪽은 지금</h2>
+      <p>링이 많이 찰수록 한도를 많이 쓴 거예요.</p>
+      <dl>
+        <div><dt>바깥 링</dt><dd>주간 한도에서 쓴 비율이에요. 이 예시는 32%예요.</dd></div>
+        <div><dt>안쪽 링</dt><dd>5시간 한도에서 쓴 비율이에요. 이 예시는 76%예요. Muse는 추가 토큰을 보여 줘요.</dd></div>
+        <div><dt>주의와 위험</dt><dd>처음에는 70%부터 주의, 90%부터 위험으로 표시해요. 기준은 설정에서 바꿀 수 있어요.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="input">
+    <div class="wrap">
+      <div>
+        <h2>숫자는 직접 적어요</h2>
+        <p>각 서비스의 사용량 화면에서 본 숫자를 옮겨 적으면 돼요. 주간 사용량만 적어도 저장할 수 있어요.</p>
+        <p>앱이 서비스에 로그인하거나 값을 대신 가져오지는 않아요.</p>
+      </div>
+      <figure>
+        <img src="images/input.png" width="880" height="784" loading="lazy" alt="Claude 입력 화면. 플랜, 주간 사용량 20%, 5시간 사용량 21%와 각각의 초기화 시각이 적혀 있다.">
+        <figcaption>예시 데이터</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap history">
+    <h2>적을 때마다 기록이 쌓여요</h2>
+    <p>최근 7일이나 30일 동안 언제 많이 썼는지 그래프로 볼 수 있어요. 점선은 주의와 위험 기준이에요.</p>
+    <figure>
+      <picture>
+        <source media="(max-width: 719px)" srcset="images/chart-small.png" width="700" height="458">
+        <img src="images/chart.png" width="1320" height="828" loading="lazy" alt="최근 7일 사용량 그래프. Gemini는 꾸준히 오르고 Muse는 마지막 사흘 동안 내려간다.">
+      </picture>
+      <figcaption>예시 데이터</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap data">
+    <h2>적은 값은 이 기기의 브라우저에만 저장돼요</h2>
+    <div>
+      <p>회원 가입이 없고, 적은 값을 서버로 보내지 않아요.</p>
+      <p>기기를 바꾸거나 브라우저 데이터를 지우면 값도 사라져요. 설정에서 가끔 내보내 두면 다시 가져올 수 있어요.</p>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install">
+    <img src="../icons/icon-512.png" width="512" height="512" loading="lazy" alt="홈 화면에 추가되는 앱 아이콘. 보라색과 주황색 이중 링이다.">
+    <div>
+      <h2>iPhone 홈 화면에 두기</h2>
+      <ol>
+        <li>Safari로 웹앱을 열어요.</li>
+        <li>공유 버튼을 눌러요.</li>
+        <li>‘홈 화면에 추가’를 눌러요.</li>
+      </ol>
+      <a class="button" href="../index.html">웹앱 열기</a>
+    </div>
+  </section>
+
+  <section class="wrap limits">
+    <h2>아직 안 되는 것</h2>
+    <div>
+      <details>
+        <summary>사용량을 자동으로 가져오나요?</summary>
+        <p>아니요. 브라우저 보안 규칙 때문에 웹앱이 각 서비스의 값을 읽을 수 없어요. 숫자를 직접 적어야 해요.</p>
+      </details>
+      <details>
+        <summary>한도가 가까워지면 알림이 오나요?</summary>
+        <p>아니요. 앱을 열었을 때 주의나 위험 표시로만 알려 줘요.</p>
+      </details>
+      <details>
+        <summary>iPhone 위젯으로 볼 수 있나요?</summary>
+        <p>웹앱만으로는 만들 수 없어요. Scriptable 앱을 쓴다면 <a href="https://github.com/jaimin0111-web/inherit/tree/main/scriptable">저장소의 위젯 스크립트</a>에 값을 옮겨 쓸 수 있어요.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>AI 사용량</span>
+  <a href="https://github.com/jaimin0111-web/inherit">GitHub 저장소</a>
+</footer>
+</body>
+</html>
