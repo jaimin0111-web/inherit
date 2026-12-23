@@ -16,6 +16,14 @@
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
     },
+    "image-to-code": {
+      "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "computedHash": "95eb38f750f046fafe47f4c053f2a075ed07f2ae1925774a6f435c81f503fba8",
+      "installMode": "copy",
+      "skillPath": "skills/image-to-code/SKILL.md",
+      "source": "Leonxlnx/imagegen-skills",
+      "sourceType": "github"
+    },
     "web-design-guidelines": {
       "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
       "installMode": "copy",
